@@ -83,6 +83,7 @@ dotnet ./src/LyricStrip/bin/Release/net8.0-windows/LyricStrip.dll --benchmark
 # 用固定样例重绘说明图和商城展示图
 ./Build.ps1 -RefreshPreviews
 ./store/Render-Previews.ps1
+./store/Render-Avatars.ps1
 
 # 可选，向真实鼠标和接收器查询电量
 dotnet ./src/PowerKeys/bin/Release/net8.0-windows/PowerKeys.dll --battery-status
