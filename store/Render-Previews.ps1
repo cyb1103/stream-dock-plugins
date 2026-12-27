@@ -107,4 +107,4 @@ function New-StoreCard([string]$id,[string]$title,[string]$intro,[string]$note,
 
 New-StoreCard 'iqbattery' '键鼠电量' '每分钟自动更新，按键即可刷新' '适配 IQUNIX Q101 MS 和指定键盘接收器。鼠标只上报充电状态时，显示「充电中」。' '#DEE5D9' '#465D49' 576 144
 New-StoreCard 'pulse' 'Pulse 桌面仪表盘' '负载、温度、网速和电量，十个按键一览' '轻按时钟可切换游戏模式。进入游戏模式后，仪表盘每三秒刷新一次。' '#EEE4D9' '#8B4B31' 814 334
-New-StoreCard 'lyricstrip' '长屏歌词' '保留 QQ 音乐的逐字配色，旋转旋钮调音量' '适配 N4 四段旋钮屏。请开启 QQ 音乐桌面歌词，插件会把歌词窗口移出主屏。' '#EFE7CC' '#705A2B' 704 112
+New-StoreCard 'lyricstrip' 'N4 长屏歌词' '四段屏幕连成一行，保留逐字配色' '示例画面。第三方插件，仅适配 QQ 音乐 Windows 客户端。请开启桌面歌词。' '#EFE7CC' '#705A2B' 704 112
