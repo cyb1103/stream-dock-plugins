@@ -1,6 +1,6 @@
 # Space 投稿资料
 
-在 [Space 内容上传](https://space.key123.vip/contentUpload?lang=zh) 选择「控制台 插件」。每个插件单独上传，安装包放在构建输出目录 `dist`。作者为 cyb1103。三个插件均为非官方作品，仅支持 Windows 10/11 x64，需安装 .NET 8 Desktop Runtime。配图为固定示例，未采集个人屏幕。
+在 [Space 内容上传](https://space.mirabox.net/contentUpload?lang=zh) 选择「控制台 插件」。每个插件单独上传，安装包放在构建输出目录 `dist`。作者为 cyb1103。三个插件均为非官方作品，仅支持 Windows 10/11 x64，需安装 .NET 8 Desktop Runtime。配图为固定示例，未采集个人屏幕。
 
 ## 键鼠电量 · 适配 IQUNIX
 
