@@ -56,11 +56,9 @@ sealed class Tile
         t.Line(Ryzen, 5, new(14, 49), new(14, 34), new(24, 24), new(32, 24));
         t.Line(Ryzen, 5, new(130, 49), new(130, 34), new(120, 24), new(112, 24));
         t.Line(Ryzen, 5, new(14, 98), new(14, 107), new(24, 117), new(120, 117), new(130, 107), new(130, 98));
-        t.Box(Black, 25, 108, 93, 20, 7);
-        t.Box(Ryzen, 22, 110, 99, 14, 7, 4);
-        t.Dot(Ryzen, 28, 117, 10);
-        t.Line(Ryzen, 5, new(28, 117), new(78, 117));
-        for (int x = 44; x <= 105; x += 15) t.Line(Ryzen, 3, new(x, 99), new(x, 102));
+        // A host-rendered title can change, but its background PNG cannot.
+        // Use symmetric pins instead of a decorative half-full thermometer.
+        for (int x = 42; x <= 102; x += 20) t.Line(Ryzen, 5, new(x, 118), new(x, 128));
         return b;
     }
 
@@ -137,6 +135,19 @@ sealed class Tile
         Type(suffix, color, left + digitsWidth + gap + unitWidth / 2, y + (h - unitHeight) * .47f, unitHeight, unitWidth, 1.12f);
     }
 
+    static float Fraction(double n) => double.IsFinite(n) ? (float)Math.Clamp(n / 100, 0, 1) : 0;
+
+    // Clip a rounded track instead of giving small readings an artificial minimum.
+    void Meter(double n, Color ink, Color track, float x, float y, float width, float height)
+    {
+        Box(track, x, y, width, height, height / 2);
+        if (Fraction(n) == 0) return;
+        var state = g.Save();
+        g.SetClip(new RectangleF(x, y - 1, Fraction(n) * width, height + 2), CombineMode.Intersect);
+        Box(ink, x, y, width, height, height / 2);
+        g.Restore(state);
+    }
+
     void Chip(double n)
     {
         // Pin grid and CPU wordmark share the top edge of the package.
@@ -152,7 +163,8 @@ sealed class Tile
         Box(Ryzen, 21, 23, 102, 97, 13, 5);
         Box(Ryzen, 37, 20, 70, 29, 5);
         Type("CPU", Black, 72, 34, 20, 55, 1.1f);
-        Value(n, 72, 82, 39, 85);
+        Value(n, 72, 76, 38, 85);
+        Meter(n, Ryzen, Hex("593B2B"), 33, 103, 78, 9);
     }
 
     void Turbine(double n)
@@ -164,13 +176,24 @@ sealed class Tile
         blade.AddLine(77, 22, 61, 23);
         blade.AddBezier(61, 23, 64, 18, 68, 11, 66, 6);
         blade.CloseFigure();
-        for (int i = -5; i <= 5; i++)
+        // Each blade represents 1/11 of GPU load, with a partial leading blade.
+        // This is independent of fan RPM, and never runs on an animation timer.
+        const int count = 11;
+        float units = Fraction(n) * count;
+        var off = Hex("343D2F");
+        for (int i = 0; i < count; i++)
         {
             var state = g.Save();
             g.TranslateTransform(72, 70);
-            g.RotateTransform(i * 24.5f);
+            g.RotateTransform((i - 5) * 24.5f);
             g.TranslateTransform(-72, -70);
-            Fill(Nvidia, blade);
+            float fill = Math.Clamp(units - i, 0, 1);
+            if (fill < 1) Fill(off, blade);
+            if (fill > 0)
+            {
+                if (fill < 1) g.SetClip(new RectangleF(60, 0, 30 * fill, 28), CombineMode.Intersect);
+                Fill(Nvidia, blade);
+            }
             g.Restore(state);
         }
         Value(n, 72, 69, 37, 77);
@@ -179,12 +202,9 @@ sealed class Tile
 
     void Dimm(double n)
     {
-        // Two module notches and a keyed gap in the edge connector.
+        // The edge connector is a ten-segment usage meter.
         for (int i = 0; i < 10; i++)
-        {
-            if (i == 4) continue;
-            Box(Sand, 19 + 11 * i, 110, 7, 14, 1.7f);
-        }
+            Meter(10 * n - 100 * i, Sand, Hex("4A4034"), 13 + 12 * i, 114, 9, 9);
         Box(Sand, 10, 24, 124, 87, 9);
         Box(Hex("211F1A"), 15, 55, 114, 51, 5);
         foreach (int x in new[] { 9, 135 }) Dot(Black, x, 77, 10);
@@ -196,7 +216,7 @@ sealed class Tile
     {
         // Slanted dies with their edges repeated down the right hand side.
         Line(Hex("697460"), 5, new(24, 110), new(118, 110), new(134, 49));
-        Line(Hex("55604E"), 5, new(34, 123), new(126, 123), new(135, 89));
+        Meter(n, Sage, Hex("323A30"), 22, 119, 102, 10);
         using var die = new GraphicsPath();
         die.AddPolygon(new PointF[] { new(28, 19), new(130, 19), new(110, 97), new(8, 97) });
         Fill(Hex("191F19"), die);
@@ -258,22 +278,33 @@ sealed class Tile
 
     void Dial(double n)
     {
-        float ratio = Math.Clamp((float)n / 100, 0, 1);
-        for (int i = 0; i < 12; i++)
+        // A 0–100 °C scale with a continuous fill and an exact white index.
+        const float start = 166, sweep = 208;
+        float ratio = Fraction(n);
+        var track = Hex("353E30");
+        using var pen = new Pen(track, 15);
+        g.DrawArc(pen, 17, 22, 110, 110, start, sweep);
+        if (ratio > 0)
         {
-            using var pen = new Pen(i < ratio * 12 ? Nvidia : Hex("46503A"), 13);
-            g.DrawArc(pen, 17, 22, 110, 110, 166 + i * 17.3f, 14);
+            pen.Color = Nvidia;
+            g.DrawArc(pen, 17, 22, 110, 110, start, sweep * ratio);
         }
-        // A short wedge on the inner rim indicates the temperature.
+        for (int i = 1; i < 10; i++)
+        {
+            var tick = g.Save();
+            g.TranslateTransform(72, 77);
+            g.RotateTransform(-104 + 20.8f * i);
+            Line(Black, 2.5f, new(0, -64), new(0, -48));
+            g.Restore(tick);
+        }
         if (n >= 0)
         {
-            var state = g.Save();
+            var pointer = g.Save();
             g.TranslateTransform(72, 77);
-            g.RotateTransform(-103 + 206 * ratio);
-            using var arrow = new GraphicsPath();
-            arrow.AddPolygon(new PointF[] { new(-5, -45), new(5, -45), new(0, -39) });
-            Fill(Paper, arrow);
-            g.Restore(state);
+            g.RotateTransform(-104 + sweep * ratio);
+            Line(Black, 9, new(0, -65), new(0, -43));
+            Line(Paper, 5, new(0, -65), new(0, -43));
+            g.Restore(pointer);
         }
         Type("GPU", Nvidia, 72, 62, 20, 54, 1.12f);
         Value(n, 72, 109, 36, 88, "°C");
@@ -323,7 +354,11 @@ sealed class Tile
             using var chinese = new FontFamily("Microsoft YaHei");
             Type("充电中", Nvidia, 72, 91, 28, 83, face: chinese);
         }
-        else Value(n, 72, 91, 42, 83, "%", true);
+        else
+        {
+            Value(n, 72, 89, 41, 83, "%", true);
+            if (n >= 0) Meter(n, shell, Hex("45423E"), 45, 117, 54, 6);
+        }
     }
 
     void Keyboard(double n)
@@ -338,7 +373,6 @@ sealed class Tile
                 Box(shell, 18 + row * 7 + 14 * j, 25 + row * 13, 10, 9, 2);
         }
         Value(n, 72, 82, 48, 108, "%", true);
-        Box(Hex("45423E"), 37, 115, 70, 6, 3);
-        if (n > 0) Box(shell, 37, 115, Math.Max(6, 70 * Math.Min((float)n, 100) / 100), 6, 3);
+        Meter(n, shell, Hex("45423E"), 37, 115, 70, 6);
     }
 }

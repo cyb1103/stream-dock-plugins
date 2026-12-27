@@ -22,6 +22,12 @@
 
 ## Pulse 桌面仪表盘
 
+Pulse 和独立电量插件仅使用普通按键。N4 已实测，其他带普通按键的控制台预计兼容，未逐一实测。长屏歌词专为 N4 的四段旋钮屏设计。
+
+![GPU 利用率和温度表在五个测试值下的变化](docs/gauges.png)
+
+上排扇叶的点亮比例表示 GPU 占用率，与风扇转速无关。下排弧线和指针表示 GPU 温度。温度表采用 0–100 °C 刻度，超过量程时保留真实数字。CPU、内存、显存及键鼠电量也按实时数值填充。数字和图形共用同一次采样。
+
 | 第一列 | 第二列 | 第三列 | 第四列 | 第五列 |
 | --- | --- | --- | --- | --- |
 | CPU 占用 | GPU 占用 | 内存 | 显存 | 日期和时间 |
@@ -74,6 +80,7 @@
 ```powershell
 ./Build.ps1
 ./tests/Test-Battery.ps1
+./tests/Test-Gauges.ps1
 dotnet ./src/LyricStrip/bin/Release/net8.0-windows/LyricStrip.dll --benchmark
 ```
 
