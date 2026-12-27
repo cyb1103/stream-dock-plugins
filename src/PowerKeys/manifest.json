@@ -1,0 +1,54 @@
+{
+  "Name": "键鼠电量 · 适配 IQUNIX",
+  "Category": "键鼠电量 · 适配 IQUNIX",
+  "Author": "cyb1103",
+  "Version": "1.0.1",
+  "Description": "显示 IQUNIX 键鼠电量，鼠标自动识别无线和有线充电，按下刷新。",
+  "Icon": "keyboard",
+  "CategoryIcon": "keyboard",
+  "CodePathWin": "PowerKeys.exe",
+  "SDKVersion": 1,
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "2.9.121"
+  },
+  "Actions": [
+    {
+      "UUID": "io.github.cyb1103.iqbattery.mouse",
+      "Name": "鼠标电量",
+      "Icon": "mouse",
+      "Tooltip": "Q101 MS · 按下刷新",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "mouse",
+          "ShowTitle": false
+        }
+      ]
+    },
+    {
+      "UUID": "io.github.cyb1103.iqbattery.keyboard",
+      "Name": "键盘电量",
+      "Icon": "keyboard",
+      "Tooltip": "IQUNIX Receiver · 按下刷新",
+      "Controllers": [
+        "Keypad"
+      ],
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "keyboard",
+          "ShowTitle": false
+        }
+      ]
+    }
+  ]
+}

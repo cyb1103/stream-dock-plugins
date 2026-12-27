@@ -1,0 +1,17 @@
+bin/
+obj/
+.dotnet/
+NuGet/
+dist/
+*.sdPlugin/
+*.log
+*.user
+.vs/
+*.zip
+.env*
+*.sdProfile/
+*backup*/
+*.pfx
+*.pem
+*.key
+Thumbs.db

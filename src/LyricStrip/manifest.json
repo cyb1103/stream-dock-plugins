@@ -1,0 +1,90 @@
+{
+  "Author": "cyb1103",
+  "SDKVersion": 1,
+  "CodePathWin": "LyricStrip.exe",
+  "Version": "1.1.2",
+  "Name": "长屏歌词 · 适配 QQ 音乐",
+  "Description": "QQ 音乐后台原色歌词，按下控制上一首、播放暂停、下一首、静音，旋转调节音量",
+  "Category": "长屏歌词 · 适配 QQ 音乐",
+  "Actions": [
+    {
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "part1",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "Icon": "part1",
+      "Name": "歌词 · 第 1 格",
+      "DisableAutomaticStates": true,
+      "UUID": "io.github.cyb1103.lyricstrip.part1"
+    },
+    {
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "part2",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "Icon": "part2",
+      "Name": "歌词 · 第 2 格",
+      "DisableAutomaticStates": true,
+      "UUID": "io.github.cyb1103.lyricstrip.part2"
+    },
+    {
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "part3",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "Icon": "part3",
+      "Name": "歌词 · 第 3 格",
+      "DisableAutomaticStates": true,
+      "UUID": "io.github.cyb1103.lyricstrip.part3"
+    },
+    {
+      "SupportedInMultiActions": false,
+      "States": [
+        {
+          "Image": "part4",
+          "ShowTitle": false
+        }
+      ],
+      "Controllers": [
+        "Knob"
+      ],
+      "UserTitleEnabled": false,
+      "Icon": "part4",
+      "Name": "歌词 · 第 4 格",
+      "DisableAutomaticStates": true,
+      "UUID": "io.github.cyb1103.lyricstrip.part4"
+    }
+  ],
+  "Software": {
+    "MinimumVersion": "3.0.0"
+  },
+  "CategoryIcon": "icon",
+  "OS": [
+    {
+      "Platform": "windows",
+      "MinimumVersion": "10"
+    }
+  ],
+  "Icon": "icon"
+}
