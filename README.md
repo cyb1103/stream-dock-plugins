@@ -57,7 +57,7 @@ Pulse 和独立电量插件仅使用普通按键。N4 已实测，其他带普�
 
 ## 长屏歌词
 
-**N4 长屏歌词 1.1.3** 仅适配 QQ 音乐 Windows 客户端。此版本更新了插件名称、分类和示例图，保留了 1.1.2 的四个动作标识。升级后可继续使用原有旋钮布局。
+**N4 长屏歌词 1.1.5** 仅适配 QQ 音乐 Windows 客户端。同一句仅变色时保持四格分配和文字位置，真正滚动或换句时重新寻找字间空隙。长句滚动时固定缩放比例和上下位置，短句回到中间时恢复自适应排版。四个动作标识保持不变。
 
 ![四段拼接的模拟歌词](docs/lyricstrip.png)
 
@@ -83,6 +83,7 @@ Pulse 和独立电量插件仅使用普通按键。N4 已实测，其他带普�
 ./Build.ps1
 ./tests/Test-Battery.ps1
 ./tests/Test-Gauges.ps1
+dotnet run -c Release --project ./tests/LyricScroll
 dotnet ./src/LyricStrip/bin/Release/net8.0-windows/LyricStrip.dll --benchmark
 ```
 

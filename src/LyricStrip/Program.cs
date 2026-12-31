@@ -7,12 +7,12 @@ Application.SetHighDpiMode(HighDpiMode.PerMonitorV2);
 if (args.Contains("--benchmark"))
 {
     using var raw = Strip.Message("你明明知道街灯慢慢亮起", true);
-    for (int i = 0; i < 50; i++) new LineLayout(raw, 0);
+    for (int i = 0; i < 50; i++) LineLayout.Analyze(raw, 0);
     var watch = Stopwatch.StartNew();
-    for (int i = 0; i < 1500; i++) new LineLayout(raw, 0);
+    for (int i = 0; i < 1500; i++) LineLayout.Analyze(raw, 0);
     Console.WriteLine($"seam analysis: {watch.Elapsed.TotalMilliseconds / 1500:F3} ms per frame");
     watch.Restart();
-    for (int i = 0; i < 200; i++) { using var output = new LineLayout(raw, 0).Draw(raw); }
+    for (int i = 0; i < 200; i++) { using var output = LineLayout.Analyze(raw, 0).Draw(raw); }
     Console.WriteLine($"seam analysis and drawing: {watch.Elapsed.TotalMilliseconds / 200:F3} ms per frame");
     int cases = 0, pass = 0;
     foreach (var text in new[] { "你明明知道街灯慢慢亮起", "林明树叶你我他她们听歌", "明明朗朗我们歌唱星河灿烂", "好呀这首歌跟着向前走啊" })
@@ -20,7 +20,7 @@ if (args.Contains("--benchmark"))
         for (int n = 2; n <= text.Length; n++)
         {
             using var sample = Strip.Message(text[..n], true);
-            var layout = new LineLayout(sample, 0);
+            var layout = LineLayout.Analyze(sample, 0);
             cases++;
             if (layout.CheckCellGrid(n) && layout.WeakCuts == 0) pass++;
             else Console.WriteLine("Check length " + n);
@@ -48,6 +48,7 @@ if (args.Contains("--probe"))
 if (args.Contains("--check")) { await Check(); return; }
 static async Task Check()
 {
+    var motion = new ScrollState();
     byte[][] previous = new byte[4][];
     int frames = 0, changes = 0, active = 0, weak = 0, original = 0;
     var watch = Stopwatch.StartNew();
@@ -55,7 +56,7 @@ static async Task Check()
     {
         using var raw = DesktopLyric.Read();
         if (raw == null) continue;
-        var layout = new LineLayout(raw, raw.Height / 4);
+        var layout = LineLayout.Analyze(raw, raw.Height / 4, motion);
         weak += layout.WeakCuts;
         using var frame = layout.Draw(raw);
         if (frame != null)
@@ -133,6 +134,7 @@ async Task Render()
     stop.Token.ThrowIfCancellationRequested();
     using var watcher = new LyricWatcher();
     var sent = new Dictionary<string, (long generation, byte[] bytes)>();
+    var motion = new ScrollState();
     int empty = 0;
     string lastState = "";
     void Report(string state)
@@ -148,18 +150,19 @@ async Task Render()
         if (visible.IsEmpty)
         {
             DesktopLyric.Find(true);
-            sent.Clear(); empty = 0;
+            sent.Clear(); empty = 0; motion.Reset();
             Report("waiting for lyric page");
             await Task.Delay(350, stop.Token);
             continue;
         }
         using var source = DesktopLyric.Read(true);
-        using var live = Strip.Compose(source);
+        using var live = Strip.Compose(source, motion);
         if (live == null && source != null && ++empty <= 4)
         {
             await Task.Delay(200, stop.Token); continue;
         }
         if (live != null) empty = 0;
+        else motion.Reset();
         var frame = live ?? (source == null ? idle : waiting);
         var parts = new byte[4][];
         foreach (var stale in sent.Keys.Where(id => !visible.ContainsKey(id)).ToArray()) sent.Remove(stale);

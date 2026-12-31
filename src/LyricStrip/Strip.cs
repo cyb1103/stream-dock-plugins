@@ -15,10 +15,10 @@ static class Strip
         return result;
     }
 
-    public static Bitmap Compose(Bitmap source)
+    public static Bitmap Compose(Bitmap source, ScrollState motion)
     {
-        if (source == null) return null;
-        return new LineLayout(source, source.Height / 4).Draw(source);
+        if (source == null) { motion.Reset(); return null; }
+        return LineLayout.Analyze(source, source.Height / 4, motion).Draw(source);
     }
 
     public static Bitmap Message(string text, bool sample = false)
@@ -49,11 +49,11 @@ static class Strip
     public static void Assets()
     {
         using var raw = Message("晚风吹过城市的屋顶", true);
-        using var demo = new LineLayout(raw, 0).Draw(raw);
+        using var demo = LineLayout.Analyze(raw, 0).Draw(raw);
         foreach (var title in new[] { "听", "春日", "今晚一起去看星星", "轻轻推开窗让风穿过这座小城", "Walking home tonight" })
         {
             using var sample = Message(title, true);
-            using var frame = new LineLayout(sample, 0).Draw(sample);
+            using var frame = LineLayout.Analyze(sample, 0).Draw(sample);
             for (int i = 1; i < 4; i++) for (int dx = -5; dx < 5; dx++) for (int y = 0; y < H; y++)
                         if (frame.GetPixel(i * Part + dx, y).GetBrightness() > 0) throw new Exception("Non-empty seam");
         }

@@ -2,7 +2,7 @@
   "Author": "cyb1103",
   "SDKVersion": 1,
   "CodePathWin": "LyricStrip.exe",
-  "Version": "1.1.3",
+  "Version": "1.1.5",
   "Name": "N4 长屏歌词",
   "Description": "将 N4 四段旋钮屏拼成一行歌词，按下控制播放，旋转调节音量。第三方插件，仅适配 QQ 音乐 Windows 客户端的桌面歌词。",
   "Category": "N4 长屏歌词",
